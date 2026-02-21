@@ -724,6 +724,7 @@ const HyAthApp = () => {
                   <input
                     type="password"
                     placeholder="confirm password"
+                    autoComplete="new-password"
                     className="w-full pl-12 pr-4 py-4 border border-gray-200 rounded-2xl focus:outline-none focus:border-gray-400"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -782,11 +783,11 @@ const HyAthApp = () => {
               <div className="grid grid-cols-2 gap-4 mb-8">
                 <div>
                   <label className="block text-sm mb-2">height (cm)</label>
-                  <input type="number" placeholder="170" autoComplete="off" className="w-full px-4 py-4 border border-gray-200 rounded-2xl focus:outline-none focus:border-gray-400" value={userData.height} onChange={(e) => setUserData({ ...userData, height: e.target.value })} />
+                  <input type="number" placeholder="170" autoComplete="off" readOnly onFocus={(e) => e.target.removeAttribute('readOnly')} className="w-full px-4 py-4 border border-gray-200 rounded-2xl focus:outline-none focus:border-gray-400" value={userData.height} onChange={(e) => setUserData({ ...userData, height: e.target.value })} />
                 </div>
                 <div>
                   <label className="block text-sm mb-2">weight (kg)</label>
-                  <input type="number" placeholder="70" autoComplete="off" className="w-full px-4 py-4 border border-gray-200 rounded-2xl focus:outline-none focus:border-gray-400" value={userData.weight} onChange={(e) => setUserData({ ...userData, weight: e.target.value })} />
+                  <input type="number" placeholder="70" autoComplete="off" readOnly onFocus={(e) => e.target.removeAttribute('readOnly')} className="w-full px-4 py-4 border border-gray-200 rounded-2xl focus:outline-none focus:border-gray-400" value={userData.weight} onChange={(e) => setUserData({ ...userData, weight: e.target.value })} />
                 </div>
               </div>
               <button onClick={handleContinue} className="w-full bg-black text-white py-4 rounded-2xl font-medium hover:bg-gray-900 transition">continue</button>
