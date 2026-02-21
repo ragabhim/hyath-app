@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Heart, User, Lock, Clock, TrendingUp, Coffee, Zap, Play, LogOut } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 const HyAthApp = () => {
   const [currentScreen, setCurrentScreen] = useState('register');
@@ -28,6 +30,8 @@ const HyAthApp = () => {
   const timerRef = useRef(null);
   const [bonusWorkoutStarted, setBonusWorkoutStarted] = useState(false);
   const [lastCompletedWorkout, setLastCompletedWorkout] = useState(null);
+  const [workoutNotes, setWorkoutNotes] = useState('');
+  const [notesPreview, setNotesPreview] = useState(false);
 
   const YOUTUBE_API_KEY = process.env.REACT_APP_YOUTUBE_API_KEY || 'YOUR_YOUTUBE_API_KEY_HERE';
   const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL || 'YOUR_SUPABASE_URL_HERE';
@@ -364,6 +368,13 @@ const HyAthApp = () => {
       fetchYouTubeVideos(recoveryFilter);
     }
   }, [recoveryFilter, currentScreen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (currentUserId) {
+      const saved = localStorage.getItem(`hyath_notes_${currentUserId}`);
+      if (saved !== null) setWorkoutNotes(saved);
+    }
+  }, [currentUserId]);
 
   // ─── youtube ──────────────────────────────────────────────────────────────────
 
@@ -1050,6 +1061,47 @@ const HyAthApp = () => {
             <p className="text-lg italic mb-4">"{todaysQuote.quote}"</p>
             <p className="font-medium">— {todaysQuote.author}</p>
             <p className="text-sm text-gray-500 mt-1">{todaysQuote.note}</p>
+          </div>
+
+          {/* notes section */}
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-semibold">notes</h3>
+              <div className="flex bg-white rounded-full p-1 gap-1 text-sm">
+                <button
+                  onClick={() => setNotesPreview(false)}
+                  className={`px-4 py-1.5 rounded-full transition ${!notesPreview ? 'bg-black text-white' : 'text-gray-500 hover:text-black'}`}
+                >
+                  edit
+                </button>
+                <button
+                  onClick={() => setNotesPreview(true)}
+                  className={`px-4 py-1.5 rounded-full transition ${notesPreview ? 'bg-black text-white' : 'text-gray-500 hover:text-black'}`}
+                >
+                  preview
+                </button>
+              </div>
+            </div>
+            <div className="bg-white rounded-3xl p-6">
+              {notesPreview ? (
+                <div className="min-h-[180px] text-sm text-gray-800 leading-relaxed notes-preview">
+                  {workoutNotes.trim()
+                    ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{workoutNotes}</ReactMarkdown>
+                    : <p className="text-gray-400">nothing here yet — switch to edit to add notes.</p>
+                  }
+                </div>
+              ) : (
+                <textarea
+                  className="w-full min-h-[180px] resize-y text-sm text-gray-800 placeholder-gray-400 focus:outline-none leading-relaxed font-mono"
+                  placeholder={"paste or type anything you want to remember\n\n# headings\n**bold**, _italic_, ~~strikethrough~~\n- bullet lists\n- [ ] task lists"}
+                  value={workoutNotes}
+                  onChange={(e) => {
+                    setWorkoutNotes(e.target.value);
+                    localStorage.setItem(`hyath_notes_${currentUserId}`, e.target.value);
+                  }}
+                />
+              )}
+            </div>
           </div>
 
           {/* fuel section */}
